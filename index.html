@@ -665,6 +665,27 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
+
+#locate{scroll-margin-top:12px}#copyResult{overflow-wrap:anywhere}#geoPanel{padding:0 16px 12px;font-size:14px;line-height:1.5}
+#geoPanel .hint{color:#36584e}
+#geoPanel p:not(:empty){margin:0 0 5px}
+#geoPanel p:last-child{margin-bottom:0}
+#geoPanel #notice:not(:empty){padding:9px 11px;border-radius:8px;background:#fff1e6;color:#963318}
+#geoPanel summary{font-size:14px}
+#geoHelp,#manualPanel{padding-top:5px}
+#geoHelp p{margin:6px 0}
+#manualPanel .flex{gap:6px;margin-top:6px}
+#coord{font-size:16px;min-width:100px;width:115px;flex:1;padding:8px 9px;border-radius:8px;border:1px solid var(--line)}
+#coordError{color:var(--orange)}
+#zone{max-width:100%}
+#map.picking{cursor:crosshair;outline:3px solid var(--teal);outline-offset:-3px}
+#map.picking .leaflet-marker-icon{pointer-events:none!important}
+#map.picking .here{opacity:.6}
+#map .here{background:#1462dc;border:3px solid #fff;box-shadow:0 0 0 2px #1551af,0 0 0 9px #1873fd33;pointer-events:none}
+#map .location-marker{pointer-events:none!important}
+.maphead .flex{gap:7px}
+.maphead{padding-bottom:9px}
+@media(max-width:620px){#geoPanel{padding:0 11px 9px}.maphead .flex{gap:6px}.maphead button{padding:8px 11px}.maphead h2{font-size:17px}.maphead{gap:6px}#geoPanel p{font-size:14px}}
 </style>
 <style>
 :root{color-scheme:light;--ink:#112e34;--soft:#50656b;--paper:#f7f6ef;--line:#d8dfd9;--teal:#006456;--mint:#dff2e9;--orange:#af4023;--sand:#f8eada;--base:#fffefa}
@@ -723,13 +744,23 @@ article.active{border-color:var(--orange);box-shadow:0 0 0 2px #d6653644}article
 <details class="guide"><summary>怎麼看查核結果？</summary><p>沿用原編號，已移除重複、無法證實及查核時已到期的項目，因此部分編號會跳號。</p><p>切換範圍會清除查核狀態選擇，保留其他篩選。官方核實指品牌或活動主辦單位有公開資料支持修正後的主要優惠，僅限卡片所列方案、店別及資格。部分核實包括會員頁提到有生日禮、僅查到限定方案或舊條款等情形，品項、金額或門檻仍需確認。第三方紀錄來自媒體、消費者或過往商場活動。</p><p>「免另消費」指領取時不需另外購物，仍可能要先入會、出示證件或達等級。券禮不保證無低消。多品牌共用的券包可能重疊，筆數不代表可領份數。「隱藏已知不適用」會排除已過期或今天明確不適用的項目，不判斷個人生日及會員資格。查核日後優惠可能改變，請先開啟每筆來源與個人券面確認。</p></details>
 </section>
 <noscript>請開啟 JavaScript 以使用地圖，或開啟隨附的 CSV 查核表。</noscript>
-<main><aside class="panel" id="mapbox"><div class="maphead"><h2>分店地圖</h2><div class="flex"><button id="taipei">雙北</button><button title="縮放至所有符合的圖釘" id="viewall">全部圖釘</button><button id="locate" class="primary">定位我的位置</button><button class="mobile" id="fold" aria-expanded="true">收起</button></div></div>
-<div id="mapbody"><div id="map" aria-label="優惠參考地點，數字為清單編號，乘號為多筆合併"></div>
-<div class="mapfoot"><p id="legend"></p><p class="hint">編號對應清單，× 表示多筆合併。未開啟底圖時只顯示相對位置。內建圖釘以雙北為主，未逐店確認營業及適用性。</p>
-<div class="flex"><button id="tiles" class="link">開啟街道底圖</button><button class="link" id="center" hidden>回到我的位置</button><button class="link" id="forget" hidden>清除位置</button><button class="link" id="goList">看清單 ↓</button></div>
-<p id="tileerror" role="status"></p><p id="gps" class="hint" role="status">尚未定位。只有按下定位按鈕才會請求位置。</p><p id="notice" role="alert"></p>
+<main><aside class="panel" id="mapbox"><div class="maphead"><h2>分店地圖</h2><div class="flex"><button id="locate" class="primary" aria-controls="geoPanel">定位我的位置</button><button id="manual" aria-expanded="false" aria-controls="manualPanel">手動選點</button><button class="mobile" id="fold" aria-expanded="true">收起</button></div></div>
+<div id="mapbody"><div id="geoPanel">
+<p id="gps" class="hint" role="status">按下定位後請允許位置存取，或用手動選點。</p>
+<p id="notice" role="alert"></p>
+<details id="geoHelp" hidden><summary>如何開啟定位權限？</summary>
+<p id="deviceHelp"></p><p id="appTip">若從 LINE、Facebook 或其他 App 開啟，請用選單改在 Safari 或 Chrome 開啟，再按「定位我的位置」。</p><button class="link" id="copyPage">複製網站網址</button><p id="copyResult" role="status"></p></details>
+<div id="manualPanel" hidden>
+<p class="hint">點一下地圖設定起點，也可以貼上經緯度。需要街道名稱時，請按地圖上的「載入街道底圖」。</p>
+<div class="flex"><select id="zone" aria-label="移動地圖到指定地區"><option value="">移到指定地區</option></select><button id="useCenter">使用地圖中心</button></div>
+<form id="coordForm" class="flex"><input id="coord" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="緯度, 經度" aria-label="緯度和經度"><button type="submit">套用座標</button></form><p id="coordError" role="alert"></p>
+</div></div>
+<div id="map" aria-label="優惠參考地點，數字為清單編號，乘號為多筆合併"></div>
+<div class="mapfoot"><p id="legend"></p><p class="hint">藍點是定位或手動起點，編號對應清單，× 表示多筆合併。未開啟底圖時只顯示相對位置。內建圖釘以雙北為主，未逐店確認營業及適用性。</p>
+<div class="flex"><button id="taipei" class="link">雙北</button><button class="link" title="縮放至所有符合的圖釘" id="viewall">全部圖釘</button><button id="tiles" class="link">開啟街道底圖</button><button class="link" id="center" hidden>回到我的位置</button><button class="link" id="forget" hidden>清除位置</button><button class="link" id="goList">看清單 ↓</button></div>
+<p id="tileerror" role="status"></p>
 <details id="near"><summary>查詢我附近的其他分店</summary><p>按下查詢後會將四捨五入至小數後兩位的座標及品牌名稱送至 Overpass API，搜尋約 3 公里內的 OpenStreetMap 店家。只在本頁暫存，可能漏店或同名誤配，結果不代表適用優惠。</p><button id="lookup">查詢附近分店</button> <button id="drop" hidden>移除查詢結果</button><p id="nearState" role="status"></p></details>
-<details><summary>定位與地圖隱私</summary><p>距離在瀏覽器計算，使用直線距離。這個檔案不保存定位座標。開啟街道底圖後，國土測繪中心或備援 Esri 會收到 IP 與地圖範圍，可能推知大致位置。關閉後只顯示相對位置及圖釘。外部搜尋及導航由 Google 地圖處理，會收到店名、地址或目的地座標。</p></details></div></div>
+<details><summary>定位與地圖隱私</summary><p>距離在瀏覽器計算，使用直線距離。網站只在本頁暫時使用你的定位或手動選點，關閉頁面即清除。開啟街道底圖後，國土測繪中心或備援 Esri 會收到 IP 與地圖範圍，可能推知大致位置。關閉後只顯示相對位置及圖釘。外部搜尋及導航由 Google 地圖處理，會收到店名、地址或目的地座標。</p></details></div></div>
 </aside>
 <section id="listbox" aria-label="優惠清單"><div id="counts" class="line"><span id="total" role="status"></span><select id="sort" aria-label="排序"><option value="rank">查核狀態優先</option><option value="id">原始編號</option><option value="dist">依直線距離</option><option value="name">品牌名稱</option></select></div><div id="list"></div></section></main>
 <footer><h2>關於這份清單</h2><p>沿用原表編號。三商 i 美食卡的 079–081、139–142 共用會員方案，各品牌適用條件依實際發券內容為準。每筆可展開查核來源。活動有明確截止日或排除日才會自動提示，未標日期不代表全年適用。判斷日期採台灣時間。內容為靜態查核，無法讀取個人會員帳戶。</p><p>已領紀錄只存在本機目前瀏覽器。檔案移動、無痕模式或清除瀏覽資料可能遺失紀錄，可先備份再匯入。匯入只合併有效編號。</p><div class="flex"><button id="export">備份已領紀錄</button><button id="import">匯入紀錄</button><input hidden type="file" id="file" accept=".json,application/json"><span id="backup" role="status"></span></div>
@@ -747,7 +778,7 @@ const offers=[{"i":1,"group":"","groupURL":"","prev":true,"changed":true,"k":"at
 const el=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const norm=x=>String(x).normalize('NFKC').toLowerCase().replace(/臺/g,'台').replace(/[\s'’・-]/g,'');
 const $=id=>el(id).value, all=(selector)=>[...document.querySelectorAll(selector)];
-const eligible=o=>!!o&&Object.hasOwn(labels,o.s),valid=new Set(offers.filter(eligible).map(o=>o.k));
+const eligible=o=>!!o&&Object.prototype.hasOwnProperty.call(labels,o.s),valid=new Set(offers.filter(eligible).map(o=>o.k));
 const key='birthday-offers-used-v1';let claimed=new Set(),status='',pos=null,selected=0,rows=[],pins=[],tile=null,mode=0,map,layer,me,queryId=0,request=null,nearby={},date='',busy=false;
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const timeFlag=o=>o.until&&date>o.until?'公告期限已過':o.off.includes(date)?'今日排除':([50,51].includes(o.i)&&[0,6].includes(new Date(date+'T12:00:00Z').getUTCDay()))?'今日非平日':'';
@@ -841,7 +872,7 @@ function markers(){
    L.popup({maxWidth:270,maxHeight:200}).setLatLng(c.xy).setContent(h).openOn(map);
   })
  }
- if(pos)L.marker(pos,{interactive:false,keyboard:false,zIndexOffset:-900,icon:L.divIcon({className:'',iconSize:[18,18],html:'<div class="bubble here"></div>'})}).addTo(layer);
+ if(pos)L.marker(pos,{interactive:false,keyboard:false,zIndexOffset:2000,icon:L.divIcon({className:'location-marker',iconSize:[20,20],html:'<div class="bubble here"></div>'})}).addTo(layer);
 }
 function fit(){if(!map)return;mapVisible(true);if(pins.length)map.fitBounds(pins.map(o=>o.xy),{padding:[35,36],maxZoom:16,animate:false});else map.setView(pos||[25.046,121.527],13)}
 function street(next){
@@ -858,19 +889,114 @@ if(window.L){
  let btn=L.control({position:'topright'});btn.onAdd=()=>{let b=L.DomUtil.create('button','primary');b.textContent='載入街道底圖';b.id='loadbase';b.title='連線至 國土測繪中心 或 Esri，會傳送地圖範圍';L.DomEvent.disableClickPropagation(b);b.onclick=()=>street(1);return b};btn.addTo(map)
 }else{el('map').textContent='地圖元件無法啟動，清單和外部連結仍可用。'}
 function cancelNear(){if(request)request.abort();request=null;nearby={};el('nearState').textContent=''}
-function forget(){queryId++;busy=false;cancelNear();pos=null;el('locate').disabled=false;el('locate').textContent='定位我的位置';el('range').value='';if($('sort')==='dist')el('sort').value='rank';el('gps').textContent='已清除本頁位置與附近查詢。';el('notice').textContent='';draw();fit()}
-function locate(){
- mapVisible(true);el('notice').textContent='';if(!navigator.geolocation){el('notice').textContent='此瀏覽器無法定位。可直接搜尋分店。';return}
- let id=++queryId;busy=true;el('locate').disabled=true;el('locate').textContent='定位中…';
- function done(){busy=false;el('locate').disabled=false;el('locate').textContent=pos?'重新定位':'定位我的位置'}
- function fail(e){if(id!==queryId)return;done();el('notice').textContent=(e.code===1?'定位未授權。請查看系統及瀏覽器位置權限。':e.code===3?'定位逾時，請稍後再試。':'無法定位，仍可搜尋店名。')+(pos?' 仍使用上次位置。':'')}
- try{navigator.geolocation.getCurrentPosition(p=>{if(id!==queryId)return;cancelNear();pos=[p.coords.latitude,p.coords.longitude];done();el('gps').textContent='已定位 · 精度約 '+Math.round(p.coords.accuracy)+' 公尺。距離只比較收錄的地點。';el('sort').value='dist';draw();if(map)map.setView(pos,14,{animate:false});if(!pins.some(o=>o.d<=3000))el('notice').textContent='3 公里內沒有符合條件的內建圖釘。可展開下方選項查詢附近分店。'
- },fail,{timeout:12000,maximumAge:30000,enableHighAccuracy:true})}catch{fail({code:2})}
+let geoTimer=0,picking=false,originKind='',locationSummary='',geoZoom=15;
+const isAppleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function gpsLine(){
+ el('gps').textContent=locationSummary||'按下定位後請允許位置存取，或用手動選點。';
 }
+function showGeo(){
+ const panel=el('geoPanel'),r=panel.getBoundingClientRect();
+ if(r.top<0||r.bottom>innerHeight-8)el('locate').scrollIntoView({block:'start',behavior:'auto'});
+}
+function endGeo(){
+ ++queryId;clearTimeout(geoTimer);busy=false;
+ el('locate').textContent=originKind==='gps'?'重新定位':'定位我的位置';
+ el('locate').setAttribute('aria-busy','false');
+}
+function manual(on){
+ picking=on;el('manualPanel').hidden=!on;
+ el('manual').textContent=on?'取消選點':'手動選點';el('manual').setAttribute('aria-expanded',String(on));
+ el('map').classList.toggle('picking',on);
+ el('coordError').textContent='';el('coord').value='';el('zone').value='';
+ if(on){endGeo();mapVisible(true);el('geoHelp').hidden=true;el('notice').textContent='';if(map)map.closePopup()}
+ gpsLine();
+ if(on){showGeo();if(map)map.invalidateSize({pan:false})}
+}
+function cleanGeo(){
+ el('notice').textContent='';el('geoHelp').hidden=true;el('geoHelp').open=false;el('copyResult').textContent='';
+}
+function forget(){
+ manual(false);cancelNear();pos=null;originKind='';locationSummary='';endGeo();
+ el('range').value='';if($('sort')==='dist')el('sort').value='rank';
+ cleanGeo();el('gps').textContent='已清除本頁位置與附近查詢。';el('center').textContent='回到我的位置';draw();fit()
+}
+function validCoord(pt){return pt.every(Number.isFinite)&&Math.abs(pt[0])<=90&&Math.abs(pt[1])<=180}
+function useLocation(point,accuracy){
+ if(!validCoord(point))return;
+ let auto=accuracy!==null;
+ cancelNear();pos=point;originKind=auto?'gps':'manual';selected=0;
+ endGeo();manual(false);cleanGeo();
+ geoZoom=auto&&accuracy>2000?12:auto&&accuracy>500?14:15;
+ locationSummary=(auto?'已定位'+(Number.isFinite(accuracy)?' · 精度約 '+Math.round(accuracy)+' 公尺':''):'已手動設定起點')+'。藍點為起點，清單已依距離排序。';
+ gpsLine();el('center').textContent=auto?'回到我的位置':'回到手動起點';
+ el('sort').value='dist';draw();
+ if(map){map.closePopup();map.invalidateSize({pan:false});map.setView(pos,geoZoom,{animate:false})}
+ const tips=[];
+ if(auto&&accuracy>500)tips.push('位置較粗略，可改用手動選點。');
+ if(!pins.some(o=>o.d<=3000))tips.push('3 公里內沒有符合篩選的圖釘。可在地圖下方查詢附近分店。');
+ el('notice').textContent=tips.join(' ');showGeo();
+}
+function failGeo(code){
+ endGeo();el('gps').textContent=locationSummary||'尚未取得位置。';
+ const msg=code===1?'定位未獲授權。':code===3?'等候定位逾時。':code===4?'目前的瀏覽器無法使用定位。':'裝置暫時無法取得位置。';
+ el('notice').textContent=msg+(pos?'目前沿用上次起點。':'')+'可重試或按「手動選點」。';
+ const help=el('geoHelp');help.hidden=false;help.open=true;
+ const apple=isAppleMobile&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+ el('deviceHelp').textContent=apple?'① Safari 網址列旁的「頁面選單」→「網站設定」→「位置」，選「詢問」或「允許」。\n② iPhone 或 iPad「設定」→「隱私權與安全性」→「定位服務」，開啟定位，並允許 Safari 網站在使用期間取用位置。\n③ 回到本頁再按定位，出現提示時選「允許」。':isAppleMobile?'在「設定」→「隱私權與安全性」→「定位服務」允許目前的瀏覽器取用位置。再回到此網站允許位置存取。':/Android/i.test(navigator.userAgent)?'請開啟手機定位，允許瀏覽器使用位置。Chrome 可從「設定」→「網站設定」→「位置」變更此網站的權限，再回來重試。':'請在網址列旁的網站設定允許「位置」，並確認系統已開啟定位服務，再回到本頁重試。';
+ el('deviceHelp').style.whiteSpace='pre-line';el('appTip').hidden=apple&&!/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+ showGeo();
+}
+function locate(){
+ if(busy){endGeo();gpsLine();el('notice').textContent='已取消本次定位。';return}
+ mapVisible(true);manual(false);cleanGeo();
+ let api;
+ try{api=navigator.geolocation}catch{failGeo(1);return}
+ if(!api||window.isSecureContext===false){failGeo(4);return}
+ const id=++queryId;busy=true;el('locate').textContent='取消定位';el('locate').setAttribute('aria-busy','true');
+ el('gps').textContent='正在定位，若出現位置存取提示，請選「允許」。';
+ let step=0;
+ function attempt(precise){
+  const turn=++step;
+  const current=()=>id===queryId&&step===turn;
+  function fail(e){
+   if(!current())return;
+   const code=e&&e.code||2;
+   if(code===1||!precise){failGeo(code);return}
+   el('gps').textContent='暫時無法精確定位，正在嘗試一般定位…';attempt(false)
+  }
+  try{
+   api.getCurrentPosition(result=>{
+    if(!current())return;
+    const c=result&&result.coords;
+    if(!c||!validCoord([c.latitude,c.longitude])){fail({code:2});return}
+    useLocation([c.latitude,c.longitude],Number.isFinite(c.accuracy)?c.accuracy:undefined);
+   },fail,{timeout:precise?9500:10000,maximumAge:precise?0:90000,enableHighAccuracy:precise});
+  }catch(e){fail({code:e.name==='SecurityError'||e.name==='NotAllowedError'?1:2})}
+ }
+ geoTimer=setTimeout(()=>{if(id===queryId)failGeo(3)},32000);
+ attempt(true);showGeo()
+}
+el('manual').onclick=()=>manual(!picking);
+const zones=[['基隆',25.13,121.74],['台北',25.047,121.52],['新北',25.013,121.464],['桃園',24.99,121.31],['新竹',24.804,120.97],['苗栗',24.56,120.82],['台中',24.15,120.67],['彰化',24.08,120.54],['南投',23.91,120.68],['雲林',23.71,120.54],['嘉義',23.48,120.45],['台南',22.997,120.21],['高雄',22.63,120.3],['屏東',22.67,120.49],['宜蘭',24.75,121.75],['花蓮',23.98,121.61],['台東',22.76,121.15],['澎湖',23.57,119.57],['金門',24.43,118.32],['馬祖',26.16,119.95]];
+zones.forEach(([label],i)=>el('zone').add(new Option(label+'附近',String(i))));
+el('zone').onchange=()=>{if(map&&$('zone')!==''){map.setView(zones[+$('zone')].slice(1),13,{animate:false});el('zone').value=''}};
+if(map){
+ map.on('click',e=>{if(picking)useLocation([e.latlng.lat,e.latlng.wrap().lng],null)});
+ el('useCenter').onclick=()=>{if(picking){const c=map.getCenter().wrap();useLocation([c.lat,c.lng],null)}}
+}else{el('zone').hidden=el('useCenter').hidden=true}
+el('coordForm').onsubmit=e=>{
+ e.preventDefault();let parts=$('coord').normalize('NFKC').trim().split(/\s*,\s*|\s+/),pt=parts.map(Number);
+ if(parts.length!==2||!parts.every(v=>/^[+-]?\d+(?:\.\d+)?$/.test(v))||!validCoord(pt)){el('coordError').textContent='請先填緯度再填經度，例如 25.0478, 121.5170。';return}
+ useLocation(pt,null)
+};
+el('copyPage').onclick=async()=>{
+ const url='https://jai-wei-1204.github.io/birthday-map/';
+ try{await navigator.clipboard.writeText(url);el('copyResult').textContent='已複製網址。'}catch{el('copyResult').textContent=url}
+};
 let lastRequest=0;
 async function lookup(){
  const output=el('nearState');
- if(!pos){output.textContent='請先按「定位我的位置」，再按此處查詢。';return}
+ if(!pos){output.textContent='請先定位或手動選點，再按此處查詢。';return}
  if(request)return;
  if(Date.now()-lastRequest<15000){output.textContent='請等候 15 秒再重新查詢。';return}
  const format=s=>s.replace(/[^0-9A-Za-z \u00C0-\u02af\u3400-\u9fff'-]/g,'');
@@ -891,7 +1017,7 @@ async function lookup(){
   if(/停車場|施工中|停業|永久歇業/.test(vals[0])||['parking','parking_entrance','bus_station'].includes(t.amenity)||t.disused==='yes'||t.shop==='vacant'||t.amenity==='closed')continue;
   for(let o of offers){
    if(o.aliases.some(a=>vals.some(v=>norm(v).startsWith(norm(a))))){
-    const arr=result[o.i]??=[];if(arr.some(x=>distance(x.xy,xy)<25))continue;
+    const arr=result[o.i]||(result[o.i]=[]);if(arr.some(x=>distance(x.xy,xy)<25))continue;
     arr.push({xy,d,name:[vals[0],t.branch,t['addr:street'],t['addr:housenumber']].filter(s=>typeof s==='string').join(' ').slice(0,125)});
    }
   }
@@ -923,7 +1049,7 @@ document.addEventListener('click',e=>{
  else reset()
 });
 el('clear').onclick=()=>{reset();if(map)map.setView(pos||[25.047,121.532],pos?14:12,{animate:false})};el('reset').onclick=()=>{if(confirm('確定清除這個瀏覽器的 '+claimed.size+' 筆已領紀錄？')){claimed.clear();save();draw()}};
-el('locate').onclick=locate;el('forget').onclick=forget;el('center').onclick=()=>{if(pos&&map)map.setView(pos,14)};el('viewall').onclick=fit;el('taipei').onclick=()=>{mapVisible(true);if(map)map.setView([25.047,121.532],12,{animate:false})};
+el('locate').onclick=locate;el('forget').onclick=forget;el('center').onclick=()=>{if(pos&&map)map.setView(pos,geoZoom)};el('viewall').onclick=fit;el('taipei').onclick=()=>{mapVisible(true);if(map)map.setView([25.047,121.532],12,{animate:false})};
 el('fold').onclick=()=>mapVisible(el('mapbody').hidden);el('goList').onclick=()=>jump('listbox');
 el('tiles').onclick=()=>street(mode?0:1);el('lookup').onclick=lookup;el('drop').onclick=()=>{cancelNear();draw()};
 el('jump').onclick=()=>jump('home');window.addEventListener('scroll',()=>el('jump').hidden=window.scrollY<500,{passive:true});
